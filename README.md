@@ -124,3 +124,5 @@ The Quest V page places each slide by **what it shows**, not by its file name:
 | `webcomics-daily-pass-feature.jpg` | Daily Pass impact on views (exported from Webcomic2022.pdf, page 12) | Chapter V |
 
 If you rename the files, update the matching paths in `quest-market-research.html`.
+
+Final refinement: six Quest pages, editorial toolkit, framed portrait. Visual in this file was generated with Microsoft Copilot (brand kit).
