@@ -109,12 +109,13 @@
   box.innerHTML =
     '<button class="lb-btn lb-close" type="button" aria-label="Close image viewer">' + icon('<path d="M6 6l12 12M18 6L6 18"/>') + "</button>" +
     '<button class="lb-btn lb-prev" type="button" aria-label="Previous image">' + icon('<path d="M15 5l-7 7 7 7"/>') + "</button>" +
-    '<figure><img alt=""><figcaption></figcaption></figure>' +
+    '<figure><img alt=""><figcaption></figcaption><a class="lb-original" href="#" target="_blank" rel="noopener" aria-label="Open this image at full resolution in a new tab">View at full resolution ↗</a></figure>' +
     '<button class="lb-btn lb-next" type="button" aria-label="Next image">' + icon('<path d="M9 5l7 7-7 7"/>') + "</button>";
   document.body.appendChild(box);
 
   var lbImg = box.querySelector("img");
   var lbCap = box.querySelector("figcaption");
+  var lbOriginal = box.querySelector(".lb-original");
   var btnClose = box.querySelector(".lb-close");
   var btnPrev = box.querySelector(".lb-prev");
   var btnNext = box.querySelector(".lb-next");
@@ -129,10 +130,12 @@
     var link = group[index];
     var thumb = link.querySelector("img");
     lbImg.src = link.getAttribute("href");
+    lbOriginal.href = link.getAttribute("href");
     lbImg.alt = thumb ? thumb.alt : "";
     var caption = link.getAttribute("data-caption") || (thumb ? thumb.alt : "");
+    box.setAttribute("aria-label", "Image viewer: " + caption);
     lbCap.innerHTML = (group.length > 1 ? '<span class="lb-count">' + (index + 1) + " / " + group.length + "</span>" : "");
-    lbCap.appendChild(document.createTextNode(caption));
+    lbCap.appendChild(document.createTextNode(" " + caption));
   }
   function open(link) {
     group = groupFor(link);
@@ -164,7 +167,7 @@
     else if (e.key === "ArrowLeft" && group.length > 1) show(index - 1);
     else if (e.key === "ArrowRight" && group.length > 1) show(index + 1);
     else if (e.key === "Tab") {
-      var f = Array.prototype.filter.call(box.querySelectorAll("button"), function (b) { return b.offsetParent !== null; });
+      var f = Array.prototype.filter.call(box.querySelectorAll("button, a[href]"), function (b) { return b.offsetParent !== null; });
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }

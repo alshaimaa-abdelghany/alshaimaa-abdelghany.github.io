@@ -1,0 +1,45 @@
+/* Source-faithful image presentation and accessible full-resolution inspection.
+   Deliberately never crops factual screenshots, research figures, or original slides. */
+:root {--media-surface:#faf9fb;--media-frame:#dcd4e3;}
+img {image-orientation:from-image;}
+/* Presentation thumbnails: preserve every label, chart region and source brand. */
+.gallery .zoom,.original-gallery .zoom,
+.mini-gallery .zoom,.chapter-media .zoom,.wide-figure .zoom,
+.hero-figure .zoom {background:var(--media-surface);}
+.gallery .zoom img,.original-gallery .zoom img,.mini-gallery .zoom img,
+.chapter-media .zoom img,.wide-figure .zoom img,.hero-figure .zoom img {
+  object-fit:contain;object-position:center;background:var(--media-surface);
+}
+/* The market-study slides have a taller source ratio than the Power BI gallery. */
+.original-gallery .zoom:has(img[src*="market-research/"]),
+.gallery .zoom:has(img[src*="market-research/"]) {aspect-ratio:1872/1324;}
+.chapter-media .mini-gallery {grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;}
+.chapter-media .mini-gallery > figure {min-width:0;margin:0;}
+.chapter-media .mini-gallery .zoom {display:block;width:100%;overflow:hidden;border:1px solid var(--media-frame);border-radius:12px;}
+.chapter-media .mini-gallery img {width:100%;height:auto;aspect-ratio:1872/1324;object-fit:contain;}
+/* Research diagrams and heatmaps keep meaningful white margin and exact palette. */
+.chapter-media .zoom:has(img[src*="research/"]) img,
+.hero-figure .zoom:has(img[src*="research/"]) img {background:white;}
+.hero-figure .zoom {display:block;width:100%;height:100%;}
+.hero-figure .zoom img {width:100%;height:100%;}
+/* Give the full image room on both desktop and phone and preserve captions. */
+.lightbox {box-sizing:border-box;}
+.lightbox figure {min-width:0;min-height:0;max-height:100%;gap:7px;}
+.lightbox img {max-width:100%;max-height:calc(100dvh - 232px);min-height:0;object-fit:contain;}
+.lightbox figcaption {margin-top:7px;max-height:4.5em;overflow-y:auto;overflow-wrap:anywhere;}
+.lightbox .lb-original {color:#fff;text-decoration:underline;text-underline-offset:3px;font:600 .85rem/1.4 var(--font-body);padding:6px 14px;outline-offset:3px;}
+.lightbox .lb-original:hover,.lightbox .lb-original:focus-visible {color:#edc8fb;}
+/* Make all keyboard-visible figure links part of the modal focus cycle. */
+.lightbox .lb-original:focus-visible{outline:2px solid white;border-radius:4px;}
+@media(max-width:760px){
+  .lightbox {padding:64px 12px 82px;}
+  .lightbox img {max-height:calc(100dvh - 246px);}
+  .lightbox .lb-original {font-size:.82rem;}
+  .chapter-media .mini-gallery {gap:10px;}
+}
+@media(max-width:420px){
+  .chapter-media .mini-gallery {grid-template-columns:1fr;}
+  .lightbox .lb-prev {left:5px;}
+  .lightbox .lb-next {right:5px;}
+  .lightbox .lb-btn {width:42px;height:42px;}
+}

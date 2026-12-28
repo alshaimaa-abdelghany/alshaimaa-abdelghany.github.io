@@ -1,12 +1,12 @@
 /* CV-request composer. Drafts remain editable and nothing is sent automatically.
-   Outlook.com web compose supports URL parameters on compatible signed-in browsers.
+   Email drafts open via the visitor’s registered default mail app (mailto:).
    LinkedIn does not provide a supported public profile URL that prepopulates a private message. */
 (function () {
   'use strict';
   const composer = document.getElementById('cv-composer');
   if (!composer) return;
   const email = 'alshaimaa.bi.analyst@outlook.com';
-  const profile = 'https://www.linkedin.com/in/al-shaimaa-gamal-abdelghany-592180159/';
+  const profile = 'https://www.linkedin.com/in/alshaimaa-al-data-artist/';
   const tabEmail = document.getElementById('channel-email');
   const tabLinkedIn = document.getElementById('channel-linkedin');
   const subjectWrap = document.getElementById('cv-subject-wrap');
@@ -15,7 +15,6 @@
   const recipient = document.getElementById('cv-recipient');
   const fields = document.getElementById('cv-fields');
   const continueLink = document.getElementById('cv-continue');
-  const fallback = document.getElementById('cv-fallback');
   const helper = document.getElementById('cv-helper');
   const copy = document.getElementById('cv-copy');
   const status = document.getElementById('cv-status');
@@ -28,17 +27,16 @@
   function mailto() {
     return 'mailto:' + email + '?subject=' + encodeURIComponent(subject.value) + '&body=' + encodeURIComponent(message.value);
   }
-  function outlookUrl() {
-    const params = new URLSearchParams({to: email, subject: subject.value, body: message.value});
-    return 'https://outlook.live.com/mail/0/deeplink/compose?' + params.toString();
-  }
   function update() {
     status.textContent = '';
     if (channel === 'email') {
-      continueLink.href = outlookUrl();
-      fallback.href = mailto();
+      continueLink.href = mailto();
+      continueLink.removeAttribute('target');
+      continueLink.removeAttribute('rel');
     } else {
       continueLink.href = profile;
+      continueLink.target = '_blank';
+      continueLink.rel = 'noopener noreferrer';
     }
   }
   function setChannel(next) {
@@ -55,11 +53,10 @@
     subjectWrap.hidden = !onEmail;
     fields.setAttribute('aria-labelledby', onEmail ? 'channel-email' : 'channel-linkedin');
     recipient.textContent = onEmail ? email : 'AlShaimaa Abdelghany · LinkedIn profile';
-    continueLink.textContent = onEmail ? 'Continue in Outlook ↗' : 'Copy draft & open LinkedIn ↗';
-    fallback.hidden = !onEmail;
+    continueLink.textContent = onEmail ? 'Open email draft ↗' : 'Copy draft & open LinkedIn ↗';
     copy.hidden = onEmail;
     helper.textContent = onEmail
-      ? 'Opens an addressed, editable draft in Outlook.com where supported. Sign-in may be required. If it doesn’t open, use your mail app below. You must review and press Send yourself.'
+      ? 'Opens your default email app with this editable, addressed draft. Review and press Send in your mail app.'
       : 'LinkedIn does not support reliably pre-filling private messages from a portfolio link. We’ll copy this draft and open AlShaimaa’s profile. Choose Message, paste, review and send there.';
     update();
   }
@@ -74,24 +71,42 @@
   }));
   subject.addEventListener('input', update);
   message.addEventListener('input', update);
-  async function copyDraft() {
+  function copyDraft() {
     const text = message.value;
+    // A synchronous copy stays within the same user gesture as opening the profile.
+    // It also works for local file:// previews in browsers supporting execCommand.
+    const previousFocus = document.activeElement;
+    const selectionStart = message.selectionStart;
+    const selectionEnd = message.selectionEnd;
+    let copied = false;
     try {
-      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
-      else {
+      message.focus();
+      message.select();
+      copied = document.execCommand('copy');
+    } catch (_) { /* Use the Clipboard API if the legacy copy command is blocked. */ }
+    if (copied) {
+      message.setSelectionRange(selectionStart, selectionEnd);
+      if (previousFocus && previousFocus !== message && previousFocus.focus) previousFocus.focus();
+      status.textContent = 'Message copied. On AlShaimaa’s LinkedIn profile, choose Message or Connect, then paste your draft.';
+      return;
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      // Fire within the click gesture; do not delay the anchor's normal navigation.
+      navigator.clipboard.writeText(text).then(() => {
+        status.textContent = 'Message copied. Paste it into LinkedIn and review before sending.';
+      }).catch(() => {
         message.focus(); message.select();
-        if (!document.execCommand('copy')) throw new Error('Clipboard unavailable');
-      }
-      status.textContent = 'Draft copied. Paste it into a LinkedIn message and review before sending.';
-    } catch (_) {
+        status.textContent = 'Copy the selected message (Ctrl/Cmd+C), then paste it into LinkedIn.';
+      });
+    } else {
       message.focus(); message.select();
-      status.textContent = 'Select and copy the highlighted draft (Ctrl/Cmd+C), then paste it into LinkedIn.';
+      status.textContent = 'Copy the selected message (Ctrl/Cmd+C), then paste it into LinkedIn.';
     }
   }
   copy.addEventListener('click', copyDraft);
   continueLink.addEventListener('click', () => {
     if (channel === 'linkedin') void copyDraft();
-    else status.textContent = 'An Outlook compose window should open. Sign in if prompted; nothing has been sent.';
+    else status.textContent = 'Your default mail app should open a draft. Nothing has been sent.';
   });
   update();
 })();
