@@ -1,4 +1,4 @@
-/* Al-Data Artist portfolio · menu, active nav, fade-in, count-up stats, lightbox.
+/* Data & AI Engineer portfolio · menu, active nav, fade-in, count-up stats, lightbox.
    Plain JavaScript, no libraries. Works when index.html is opened directly from disk. */
 (function () {
   "use strict";
